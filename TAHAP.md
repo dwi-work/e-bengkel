@@ -35,11 +35,11 @@ spesifikasi implementasi sebelum menyentuh fitur.
 
 **Selesai jika:**
 
-- [ ] `docs/DATABASE.md` menjelaskan tabel, relasi, constraint, migration, dan
+- [x] `docs/DATABASE.md` menjelaskan tabel, relasi, constraint, migration, dan
   operasi database atomik yang diperlukan.
-- [ ] `docs/SECURITY.md` memetakan izin Owner, Admin, Teknisi, dan Customer,
+- [x] `docs/SECURITY.md` memetakan izin Owner, Admin, Teknisi, dan Customer,
   termasuk akses Storage dan skenario uji RLS.
-- [ ] Keputusan yang memengaruhi scope, keamanan, transaksi, atau data telah
+- [x] Keputusan yang memengaruhi scope, keamanan, transaksi, atau data telah
   disetujui dan dicatat; tidak ada aturan bisnis kritis yang masih berupa
   asumsi.
 
