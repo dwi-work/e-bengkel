@@ -53,11 +53,11 @@ disetujui. Buat `.env.example` tanpa kredensial aktif.
 
 **Selesai jika:**
 
-- [ ] `npm install` berhasil pada Node.js LTS.
-- [ ] `npm run dev` membuka aplikasi dasar tanpa error.
-- [ ] `npm run typecheck`, `npm run lint`, `npm run test`, dan `npm run build`
+- [x] `npm install` berhasil pada Node.js LTS.
+- [x] `npm run dev` membuka aplikasi dasar tanpa error.
+- [x] `npm run typecheck`, `npm run lint`, `npm run test`, dan `npm run build`
   tersedia dan berhasil pada fondasi awal.
-- [ ] Tidak ada secret aktif di source code, konfigurasi contoh, atau bundle
+- [x] Tidak ada secret aktif di source code, konfigurasi contoh, atau bundle
   frontend.
 
 ## Tahap 2 — Membuat schema dan data demo minimum
@@ -72,12 +72,17 @@ seed fiktif untuk development/demo, terpisah dari produksi.
 
 - [ ] Migration dapat diterapkan dari database kosong dan dapat diulang melalui
   alur migration project.
-- [ ] Foreign key, constraint, index, tipe uang, dan timestamp sesuai rancangan
+- [x] Foreign key, constraint, index, tipe uang, dan timestamp sesuai rancangan
   `docs/DATABASE.md`.
-- [ ] Seed mengisi data fiktif yang diperlukan untuk pengujian dan tidak berjalan
+- [x] Seed mengisi data fiktif yang diperlukan untuk pengujian dan tidak berjalan
   otomatis pada produksi.
 - [ ] Ada pengujian migration/schema yang membuktikan relasi dan constraint
   utama.
+
+Catatan verifikasi: migration dan seed sudah diterapkan pada PostgreSQL lokal
+terisolasi dan constraint utama diperiksa. Supabase CLI serta Docker tidak
+tersedia di lingkungan ini, jadi `supabase db reset` dan pgTAP belum dijalankan;
+dua kriteria tersebut tetap terbuka sampai diuji melalui workflow Supabase lokal.
 
 ## Tahap 3 — Mengimplementasikan autentikasi dan otorisasi
 

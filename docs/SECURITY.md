@@ -45,6 +45,11 @@ Policy harus memenuhi semua kondisi berikut:
 - Owner mendapat akses laporan/pengaturan secara eksplisit, bukan policy umum
   yang memberi akses ke semua data.
 
+Pada schema awal Tahap 2, RLS sudah aktif tetapi belum ada policy untuk tabel
+`profiles`, `customers`, `vehicles`, `services`, `workshop_settings`,
+`operating_hours`, dan `workshop_holidays`. Akses API karena itu tertutup
+secara default sampai policy per peran dibuat dan diuji pada Tahap 3.
+
 Pembuatan atau perubahan role tidak boleh dilakukan oleh user dari client.
 Perubahan role hanya diterima oleh Owner melalui RPC terkontrol atau tindakan
 administrator database yang membentuk audit log.

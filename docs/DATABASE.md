@@ -18,15 +18,47 @@ Implementasi fisik database wajib dibuat sebagai migration SQL di
 - Semua operasi lintas tabel yang berdampak pada stok, pembayaran, kapasitas,
   atau status wajib dijalankan sebagai PostgreSQL function/RPC atomik.
 
+## Schema Awal (Tahap 2)
+
+Migration awal membentuk tabel berikut:
+
+| Tabel | Tujuan dan relasi |
+|---|---|
+| `profiles` | Satu-ke-satu dengan `auth.users`; berisi nama, nomor kontak, role, dan status akun |
+| `customers` | Data customer dan walk-in; akun `profile_id` opsional dan unik, hanya boleh menaut ke profil ber-role customer |
+| `vehicles` | Dimiliki satu customer; nomor polisi tampilan dan nilai normalisasi tersimpan |
+| `services` | Katalog layanan dengan harga dan estimasi durasi |
+| `workshop_settings` | Satu baris pengaturan bengkel; zona waktu `Asia/Jakarta`, IDR, durasi dan kapasitas slot, prefix invoice |
+| `operating_hours` | Maksimal satu jadwal per hari dalam konvensi PostgreSQL DOW (Minggu=0, Sabtu=6) |
+| `workshop_holidays` | Hari libur bengkel dan alasan |
+
+Semua primary key menggunakan UUID kecuali kunci konfigurasi operasional yang
+memang singleton/hari dalam minggu. Nilai harga memakai `numeric(14,2)`;
+durasi, kapasitas, kilometer, tahun kendaraan, role, dan jam operasi memiliki
+constraint domain. Waktu perubahan `updated_at` pada tabel terkait diperbarui
+oleh trigger.
+
+RLS diaktifkan pada semua tabel schema awal tanpa policy permisif. Sampai policy
+per peran ditambahkan dan diuji pada Tahap 3, akses melalui Supabase client
+ditolak secara default. Migration menautkan `profiles.id` ke `auth.users.id`;
+seed tidak menyisipkan akun palsu langsung ke schema internal Supabase Auth.
+Profil yang sudah tertaut ke customer tidak dapat dihapus atau berganti role
+sampai relasinya dilepas melalui prosedur terkontrol.
+
+`supabase/seed.sql` berisi layanan, pengaturan jam operasional, customer, dan
+kendaraan fiktif untuk lokal/demo. Seed dijalankan oleh `supabase db reset` pada
+database lokal, bukan oleh migration produksi. Jangan jalankan reset atau seed
+pada database produksi.
+
 ## Entitas dan Relasi Utama
 
 | Entitas | Pemilik data utama | Relasi penting |
 |---|---|---|
 | `profiles` | Pengguna autentikasi | `id` terhubung ke Supabase Auth user |
-| `customers` | Customer | Satu `profile` dapat menjadi satu profil customer |
+| `customers` | Customer | Satu profil customer opsional; customer walk-in tidak memerlukan akun |
 | `vehicles` | Customer pemilik | Memiliki `customer_id` |
 | `bookings` | Customer/Admin | Memiliki `customer_id`, `vehicle_id`, layanan, slot, dan status |
-| `operating_settings` | Bengkel/Owner | Jam operasional, hari libur, kapasitas slot |
+| `workshop_settings`, `operating_hours`, `workshop_holidays` | Bengkel/Owner | Profil lokasi, jam operasional, hari libur, kapasitas booking |
 | `services` | Bengkel | Harga dan estimasi durasi |
 | `service_jobs` | Bengkel/Teknisi | Memiliki booking atau walk-in, kendaraan, dan teknisi |
 | `job_checklist_items` | Pekerjaan servis | Anak dari `service_jobs` |
@@ -201,17 +233,17 @@ untuk data yang dapat terkena permintaan serentak.
 - RPC yang gagal harus mengembalikan error yang aman untuk pengguna, sementara
   detail teknis tetap berada di log server/database yang terkontrol.
 
-## Migration dan Migrasi Ulang
+## Migration, Seed, dan Pengujian
 
-Tahap 2 membuat migration awal. Urutan migration:
-
-1. Extension UUID dan helper autentikasi/role.
-2. Tabel profil, customer, kendaraan, pengaturan, dan layanan.
-3. Tabel booking dan slot reservation.
-4. Tabel service job, additional work, dan file metadata.
-5. Tabel spare part dan inventory movement.
-6. Tabel invoice, payment, audit, dan backup.
-7. Constraint, indeks, RLS, dan PostgreSQL functions.
-
-Migration harus dapat diterapkan dari database kosong dan repeatable melalui
-alur migration Supabase. Seed tidak boleh menjadi bagian migration produksi.
+- Migration awal: `supabase/migrations/20261227180000_initial_core_schema.sql`.
+- Project Supabase lokal dikonfigurasi di `supabase/config.toml`.
+- Apply seluruh migration dari database lokal kosong dan muat seed demo dengan
+  `supabase db reset`.
+- Uji schema dengan `npm run db:test` (`supabase test db`). Test pgTAP di
+  `supabase/tests/database/initial_schema.test.sql` memeriksa tabel, foreign
+  key, indeks nomor polisi, RLS, precision uang, dan penolakan input invalid.
+- Seed hanya untuk development/demo dan tidak menjadi bagian migration. Jangan
+  menjalankan `supabase db reset` terhadap project produksi.
+- Tahap berikutnya menambahkan tabel booking, service job, persetujuan,
+  inventaris, invoice, pembayaran, audit, dan backup melalui migration baru
+  ketika prasyarat serta policy terkait siap.
